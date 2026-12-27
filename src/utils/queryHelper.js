@@ -33,14 +33,14 @@ const buildDateTimeRange = (startDate, endDate) => {
       : new Date(endDate);
   }
 
-  return Object.keys(range).length > 0 ? range : null;
+  return Object.getOwnPropertySymbols(range).length > 0 ? range : null;
 };
 
 const buildDateOnlyRange = (startDate, endDate) => {
   const range = {};
   if (startDate) range[Op.gte] = startDate;
   if (endDate) range[Op.lte] = endDate;
-  return Object.keys(range).length > 0 ? range : null;
+  return Object.getOwnPropertySymbols(range).length > 0 ? range : null;
 };
 
 const pickFields = (source, allowedFields) => {
