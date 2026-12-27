@@ -9,11 +9,13 @@ const doctorVisitRoutes = require('./routes/doctorVisitRoutes');
 const medicineRoutes = require('./routes/medicineRoutes');
 const lifestyleRoutes = require('./routes/lifestyleRoutes');
 const errorHandler = require('./middlewares/errorHandler');
+const chatRoutes = require('./routes/chatRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use('/api/chat', chatRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({
