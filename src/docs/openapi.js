@@ -92,6 +92,8 @@ const openApiSpec = {
     { name: 'Kontrol Dokter', description: 'Riwayat kontrol dokter beserta target tekanan darah' },
     { name: 'Obat', description: 'Daftar obat yang terhubung ke catatan kontrol dokter' },
     { name: 'Gaya Hidup', description: 'Catatan aktivitas fisik, pola makan, tidur, dan lainnya' },
+    { name: 'Gaya Hidup', description: 'Catatan aktivitas fisik, pola makan, tidur, dan lainnya' },
+    { name: 'Chat', description: 'Asisten edukasi kesehatan berbasis AI' },
   ],
   paths: {
     '/health': {
@@ -707,6 +709,59 @@ const openApiSpec = {
           400: { $ref: '#/components/responses/ValidationError' },
           401: { $ref: '#/components/responses/Unauthorized' },
           404: { $ref: '#/components/responses/NotFound' },
+        },
+      },
+    },
+
+    '/chat': {
+      post: {
+        tags: ['Chat'],
+        summary: 'Kirim pertanyaan edukasi kesehatan ke chatbot AI',
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['message'],
+                properties: {
+                  message: {
+                    type: 'string',
+                    maxLength: 1000,
+                    example: 'Apa saja kebiasaan baik untuk menjaga tekanan darah stabil?',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Balasan chatbot berhasil dibuat',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string', example: 'Balasan chatbot berhasil dibuat.' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        reply: { type: 'string' },
+                        disclaimer: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          400: { $ref: '#/components/responses/ValidationError' },
+          401: { $ref: '#/components/responses/Unauthorized' },
+          503: { $ref: '#/components/responses/ErrorResponse' },
+          502: { $ref: '#/components/responses/ErrorResponse' },
         },
       },
     },
