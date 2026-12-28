@@ -43,7 +43,7 @@ const buildDateOnlyRange = (startDate, endDate) => {
   return Object.getOwnPropertySymbols(range).length > 0 ? range : null;
 };
 
-const pickFields = (source, allowedFields) => {
+const pickFields = (source = {}, allowedFields) => {
   const result = {};
   for (const field of allowedFields) {
     if (
