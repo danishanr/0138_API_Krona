@@ -3,502 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krona — Catatan & Tanya Jawab</title>
+  <title>Krona — Asisten</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f6f4ef;
-      --paper-2: #ede9e0;
-      --ink: #1c2120;
-      --ink-soft: #5c6562;
-      --rule: #d6d0c4;
-      --forest: #24594a;
-      --forest-tint: #e7efe9;
-      --terracotta: #b84a39;
-      --terracotta-tint: #f8ece8;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #0d9488;
+      --brand-soft: #f0fdfa;
+      --danger-bg: #fef2f2;
+      --danger-ink: #b91c1c;
     }
 
     * { box-sizing: border-box; }
 
-    html, body {
+    body {
       margin: 0;
-      height: 100%;
-      background: var(--paper);
+      min-height: 100dvh;
+      background: var(--bg);
       color: var(--ink);
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .shell {
-      display: grid;
-      grid-template-columns: 248px 1fr;
-      height: 100dvh;
-      max-width: 1240px;
-      margin: 0 auto;
-      border-left: 1px solid var(--rule);
-      border-right: 1px solid var(--rule);
-    }
-
-    /* Rail kiri: identitas & topik ringkas */
-    aside {
-      background: var(--paper-2);
-      border-right: 1px solid var(--rule);
-      padding: 24px 20px;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
       display: flex;
-      flex-direction: column;
-      gap: 24px;
+      justify-content: center;
+      padding: 20px 14px;
     }
 
-    .brand {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .brand-name {
-      font-family: 'Instrument Serif', Georgia, serif;
-      font-size: 1.9rem;
-      line-height: 1;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-tag {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--ink-soft);
-    }
-
-    .session-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .session-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--ink-soft);
-    }
-
-    .dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-    }
-
-    .dot::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--rule);
-    }
-
-    .dot.active { color: var(--forest); }
-    .dot.active::before { background: var(--forest); }
-
-    .session-box input {
+    .frame {
       width: 100%;
-      padding: 9px 11px;
+      max-width: 680px;
+      height: calc(100dvh - 40px);
+      min-height: 500px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .top {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .pill {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .pill.ok { background: var(--brand); }
+
+    .status {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .auth {
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fafbfc;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auth input,
+    .composer input {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
       font: inherit;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       color: var(--ink);
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      border-radius: 6px;
+      background: var(--surface);
       outline: none;
     }
 
-    .session-box input:focus { border-color: var(--ink); }
+    .auth input { flex: 1 1 170px; min-width: 0; }
+    .auth input:focus, .composer input:focus { border-color: var(--brand); }
 
-    .session-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn {
-      font: inherit;
-      font-size: 0.82rem;
-      font-weight: 500;
-      padding: 9px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--paper);
-      cursor: pointer;
-    }
-
-    .btn.secondary {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--rule);
-    }
-
-    .btn.secondary:hover { border-color: var(--ink); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .topics-label {
-      font-size: 0.69rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--ink-soft);
-      margin-bottom: 8px;
-    }
-
-    .topic-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .topic-btn {
-      text-align: left;
-      background: transparent;
+    button {
       border: 0;
-      padding: 8px 10px;
-      border-radius: 6px;
+      border-radius: 12px;
+      padding: 10px 14px;
       font: inherit;
-      font-size: 0.82rem;
-      color: var(--ink);
-      cursor: pointer;
-      line-height: 1.35;
-    }
-
-    .topic-btn:hover { background: rgba(28, 33, 32, 0.05); }
-
-    .aside-foot {
-      margin-top: auto;
-      font-size: 0.73rem;
-      line-height: 1.5;
-      color: var(--ink-soft);
-      border-top: 1px solid var(--rule);
-      padding-top: 14px;
-    }
-
-    /* Kolom utama */
-    .main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--paper);
-    }
-
-    .topbar {
-      padding: 18px 32px;
-      border-bottom: 1px solid var(--rule);
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .topbar h1 {
-      margin: 0;
-      font-family: 'Instrument Serif', Georgia, serif;
-      font-weight: 400;
-      font-size: 1.65rem;
-      letter-spacing: -0.01em;
-    }
-
-    .topbar h1 em {
-      font-style: italic;
-      color: var(--forest);
-    }
-
-    .topbar-meta {
-      font-size: 0.76rem;
-      color: var(--ink-soft);
-    }
-
-    .notice {
-      padding: 10px 32px;
-      font-size: 0.78rem;
-      color: var(--ink-soft);
-      background: var(--terracotta-tint);
-      border-bottom: 1px solid #e7cdc5;
-    }
-
-    .notice strong {
-      color: var(--terracotta);
+      font-size: 0.86rem;
       font-weight: 600;
+      cursor: pointer;
     }
 
-    .stream {
+    .primary { background: var(--brand); color: #fff; }
+    .ghost { background: #eef2f6; color: var(--ink); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .note {
+      padding: 8px 20px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .chat {
       flex: 1;
       overflow-y: auto;
-      padding: 28px 32px 40px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 12px;
     }
 
-    .entry {
-      max-width: 68ch;
-      display: grid;
-      grid-template-columns: 76px 1fr;
-      gap: 14px;
-      align-items: start;
-    }
-
-    .entry.user {
-      margin-left: auto;
-      grid-template-columns: 1fr;
-      max-width: 54ch;
-    }
-
-    .role {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--ink-soft);
-      padding-top: 4px;
-    }
-
-    .entry.user .role {
-      text-align: right;
-      color: var(--forest);
-      padding-top: 0;
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-bottom: 4px;
     }
 
-    .body {
-      font-size: 0.94rem;
-      line-height: 1.68;
+    .chip {
+      background: var(--brand-soft);
+      color: #0f766e;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .entry.user .body {
-      background: var(--forest-tint);
-      border: 1px solid #c7d9cf;
-      padding: 12px 16px;
-      border-radius: 10px 10px 2px 10px;
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--brand);
+      color: #fff;
+      border-bottom-right-radius: 4px;
     }
 
-    .entry.bot .body {
-      padding-left: 16px;
-      border-left: 2px solid var(--ink);
+    .bubble.bot {
+      align-self: flex-start;
+      background: #f1f5f9;
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
     }
 
-    .entry.error .body {
-      padding: 12px 16px;
-      border-left: 2px solid var(--terracotta);
-      background: var(--terracotta-tint);
-      color: #6f261b;
-      font-size: 0.88rem;
+    .bubble.err {
+      align-self: center;
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      font-size: 0.82rem;
     }
 
-    .footnote {
-      margin-top: 8px;
-      font-size: 0.73rem;
-      color: var(--ink-soft);
-      font-style: italic;
-    }
-
-    /* Composer */
-    .composer-wrap {
-      border-top: 1px solid var(--rule);
-      padding: 14px 32px 20px;
-      background: var(--paper);
+    .disc {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
     .composer {
-      max-width: 780px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
       display: flex;
-      gap: 10px;
-      align-items: flex-end;
+      gap: 8px;
     }
 
-    .composer textarea {
-      flex: 1;
-      resize: none;
-      min-height: 44px;
-      max-height: 140px;
-      padding: 11px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--rule);
-      background: #fbfaf7;
-      color: var(--ink);
-      font: inherit;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      outline: none;
-    }
-
-    .composer textarea:focus { border-color: var(--ink); }
-
-    .composer .btn {
-      height: 44px;
-      padding: 0 20px;
-    }
-
-    @media (max-width: 820px) {
-      .shell {
-        grid-template-columns: 1fr;
-        border: 0;
-        height: auto;
-        min-height: 100dvh;
-      }
-      aside {
-        border-right: 0;
-        border-bottom: 1px solid var(--rule);
-        padding: 16px 20px;
-        gap: 14px;
-      }
-      .topic-list {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .topic-btn {
-        border: 1px solid var(--rule);
-        padding: 6px 10px;
-        font-size: 0.78rem;
-      }
-      .aside-foot { display: none; }
-      .topbar, .notice, .stream, .composer-wrap { padding-left: 20px; padding-right: 20px; }
-      .entry { grid-template-columns: 1fr; gap: 4px; }
-      .entry.bot .body { padding-left: 12px; }
-    }
+    .composer input { flex: 1; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <aside>
-      <div class="brand">
-        <span class="brand-name">Krona</span>
-        <span class="brand-tag">PWS Desk</span>
+  <div class="frame">
+    <div class="top">
+      <div class="title">
+        <span id="pill" class="pill"></span>
+        <span>Krona AI</span>
       </div>
+      <span id="status" class="status">Belum masuk</span>
+    </div>
 
-      <form id="loginForm" class="session-box">
-        <div class="session-head">
-          <span id="authDot" class="dot">Belum masuk</span>
-          <span>JWT 15m</span>
-        </div>
-        <input id="email" type="email" placeholder="Email akun" required />
-        <input id="password" type="password" placeholder="Kata sandi" required />
-        <div class="session-actions">
-          <button id="loginBtn" type="submit" class="btn" style="flex:1;">Masuk</button>
-          <button id="logoutBtn" type="button" class="btn secondary">Keluar</button>
-        </div>
-      </form>
+    <form id="loginForm" class="auth">
+      <input id="email" type="email" placeholder="Email" required />
+      <input id="password" type="password" placeholder="Password" required />
+      <button id="loginBtn" type="submit" class="primary">Masuk</button>
+      <button id="logoutBtn" type="button" class="ghost">Keluar</button>
+    </form>
 
-      <div>
-        <div class="topics-label">Pertanyaan cepat</div>
-        <div class="topic-list">
-          <button type="button" class="topic-btn" data-q="Apa arti pembacaan sistolik dan diastolik pada catatan harian?">Arti sistolik &amp; diastolik</button>
-          <button type="button" class="topic-btn" data-q="Bagaimana cara mengurangi asupan natrium tanpa makanan terasa hambar?">Mengurangi natrium harian</button>
-          <button type="button" class="topic-btn" data-q="Kapan catatan gejala pusing perlu segera dikonsultasikan ke dokter?">Kapan periksa gejala</button>
-        </div>
+    <div class="note">
+      Edukasi kesehatan umum — bukan pengganti saran atau diagnosis dokter.
+    </div>
+
+    <div id="chat" class="chat">
+      <div class="chips">
+        <button type="button" class="chip" data-q="Apa arti tekanan darah sistolik dan diastolik?">Sistolik &amp; diastolik</button>
+        <button type="button" class="chip" data-q="Tips sederhana mengurangi garam harian.">Kurangi garam</button>
+        <button type="button" class="chip" data-q="Kapan pusing perlu segera diperiksa ke dokter?">Kapan ke dokter</button>
       </div>
+      <div class="bubble bot">Masuk dulu dengan akun Krona, lalu ajukan pertanyaan singkat.</div>
+    </div>
 
-      <div class="aside-foot">
-        Sesi chat tidak disimpan ke database (<em>stateless</em>). Token hanya berada di <code>sessionStorage</code> tab ini.
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <h1>Asisten <em>edukasi</em></h1>
-        <span class="topbar-meta">POST /api/chat</span>
-      </header>
-
-      <div class="notice">
-        <strong>Catatan klinis:</strong> Jawaban bersifat edukasi umum—bukan diagnosis, penyesuaian dosis obat, maupun pengganti dokter.
-      </div>
-
-      <section id="stream" class="stream" aria-live="polite">
-        <article class="entry bot">
-          <span class="role">Krona</span>
-          <div>
-            <div class="body">Masuk dengan akun Krona di panel kiri terlebih dahulu, lalu ajukan pertanyaan seputar tekanan darah, gejala, jadwal obat, atau kebiasaan harian.</div>
-          </div>
-        </article>
-      </section>
-
-      <div class="composer-wrap">
-        <form id="chatForm" class="composer">
-          <textarea id="messageInput" rows="1" maxlength="1000" placeholder="Tulis pertanyaan... (Enter untuk kirim, Shift+Enter baris baru)" required></textarea>
-          <button id="sendBtn" type="submit" class="btn">Kirim</button>
-        </form>
-      </div>
-    </main>
+    <form id="chatForm" class="composer">
+      <input id="msg" type="text" maxlength="1000" placeholder="Tulis pertanyaan..." autocomplete="off" required />
+      <button id="sendBtn" type="submit" class="primary">Kirim</button>
+    </form>
   </div>
 
   <script>
-    const TOKEN_KEY = 'krona_access_token';
-    const streamEl = document.getElementById('stream');
-    const authDot = document.getElementById('authDot');
+    const KEY = 'krona_access_token';
+    const chat = document.getElementById('chat');
+    const pill = document.getElementById('pill');
+    const statusEl = document.getElementById('status');
     const loginForm = document.getElementById('loginForm');
     const logoutBtn = document.getElementById('logoutBtn');
     const chatForm = document.getElementById('chatForm');
-    const messageInput = document.getElementById('messageInput');
+    const msgInput = document.getElementById('msg');
     const sendBtn = document.getElementById('sendBtn');
 
-    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
+    const getToken = () => sessionStorage.getItem(KEY) || '';
+    const setToken = (t) => {
+      if (t) sessionStorage.setItem(KEY, t);
+      else sessionStorage.removeItem(KEY);
+      sync();
+    };
 
-    function setToken(token) {
-      if (token) sessionStorage.setItem(TOKEN_KEY, token);
-      else sessionStorage.removeItem(TOKEN_KEY);
-      syncAuth();
-    }
-
-    function syncAuth() {
+    function sync() {
       const ok = Boolean(getToken());
-      authDot.textContent = ok ? 'Tersambung' : 'Belum masuk';
-      authDot.classList.toggle('active', ok);
+      pill.classList.toggle('ok', ok);
+      statusEl.textContent = ok ? 'Terhubung' : 'Belum masuk';
       sendBtn.disabled = !ok;
     }
 
-    function addEntry(type, label, text, note = '') {
-      const article = document.createElement('article');
-      article.className = `entry ${type}`;
-
-      const role = document.createElement('span');
-      role.className = 'role';
-      role.textContent = label;
-
-      const wrap = document.createElement('div');
-      const body = document.createElement('div');
-      body.className = 'body';
-      body.textContent = text;
-      wrap.appendChild(body);
-
-      if (note) {
-        const fn = document.createElement('div');
-        fn.className = 'footnote';
-        fn.textContent = note;
-        wrap.appendChild(fn);
+    function addBubble(cls, text, disc = '') {
+      const el = document.createElement('div');
+      el.className = `bubble ${cls}`;
+      el.textContent = text;
+      if (disc) {
+        const d = document.createElement('div');
+        d.className = 'disc';
+        d.textContent = disc;
+        el.appendChild(d);
       }
-
-      if (type !== 'user') article.appendChild(role);
-      else article.appendChild(role);
-      article.appendChild(wrap);
-
-      streamEl.appendChild(article);
-      streamEl.scrollTop = streamEl.scrollHeight;
-    }
-
-    function autoGrow() {
-      messageInput.style.height = 'auto';
-      messageInput.style.height = Math.min(messageInput.scrollHeight, 140) + 'px';
+      chat.appendChild(el);
+      chat.scrollTop = chat.scrollHeight;
     }
 
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      const loginBtn = document.getElementById('loginBtn');
-      loginBtn.disabled = true;
-
       try {
         const res = await fetch('/api/auth/login', {
           method: 'POST',
@@ -507,53 +282,35 @@
         });
         const data = await res.json();
         const token = data?.data?.accessToken || data?.accessToken || '';
-        if (!res.ok || !token) throw new Error(data?.message || 'Gagal masuk.');
+        if (!res.ok || !token) throw new Error(data?.message || 'Login gagal');
         setToken(token);
         document.getElementById('password').value = '';
-        addEntry('bot', 'Krona', 'Sesi aktif. Silakan mulai bertanya.');
+        addBubble('bot', 'Berhasil masuk.');
       } catch (err) {
-        addEntry('error', 'Sistem', err.message || 'Autentikasi gagal.');
-      } finally {
-        loginBtn.disabled = false;
+        addBubble('err', err.message);
       }
     });
 
     logoutBtn.addEventListener('click', () => {
       setToken('');
-      addEntry('bot', 'Krona', 'Token dihapus dari sesi ini.');
+      addBubble('bot', 'Sesi keluar.');
     });
 
-    document.querySelectorAll('.topic-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        messageInput.value = btn.dataset.q || '';
-        autoGrow();
-        messageInput.focus();
+    document.querySelectorAll('.chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        msgInput.value = b.dataset.q || '';
+        msgInput.focus();
       });
-    });
-
-    messageInput.addEventListener('input', autoGrow);
-    messageInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        chatForm.requestSubmit();
-      }
     });
 
     chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const message = messageInput.value.trim();
+      const message = msgInput.value.trim();
       const token = getToken();
-      if (!message) return;
-      if (!token) {
-        addEntry('error', 'Sistem', 'Masuk terlebih dahulu untuk mengirim pesan.');
-        return;
-      }
-
-      addEntry('user', 'Anda', message);
-      messageInput.value = '';
-      autoGrow();
+      if (!message || !token) return;
+      addBubble('user', message);
+      msgInput.value = '';
       sendBtn.disabled = true;
-
       try {
         const res = await fetch('/api/chat', {
           method: 'POST',
@@ -566,21 +323,19 @@
         const data = await res.json();
         if (res.status === 401) {
           setToken('');
-          throw new Error('Token kedaluwarsa. Silakan masuk ulang.');
+          throw new Error('Token habis, silakan masuk ulang.');
         }
-        if (!res.ok) throw new Error(data?.message || 'Gagal memuat balasan.');
-        const reply = data?.data?.reply ?? data?.reply ?? JSON.stringify(data);
-        const disclaimer = data?.data?.disclaimer ?? data?.disclaimer ?? '';
-        addEntry('bot', 'Krona', reply, disclaimer);
+        if (!res.ok) throw new Error(data?.message || 'Gagal memproses pesan.');
+        addBubble('bot', data?.data?.reply ?? data?.reply ?? '', data?.data?.disclaimer ?? '');
       } catch (err) {
-        addEntry('error', 'Sistem', err.message || 'Gangguan jaringan.');
+        addBubble('err', err.message);
       } finally {
-        syncAuth();
-        messageInput.focus();
+        sync();
+        msgInput.focus();
       }
     });
 
-    syncAuth();
+    sync();
   </script>
 </body>
 </html>
