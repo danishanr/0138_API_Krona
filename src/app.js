@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const sequelize = require('./config/database');
 const openApiSpec = require('./docs/openapi');
 const buildSwaggerHtml = require('./docs/swaggerHtml');
 const authRoutes = require('./routes/authRoutes');
@@ -42,12 +43,19 @@ app.get('/api-docs', (req, res) => {
   res.status(200).send(buildSwaggerHtml());
 });
 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Krona API berjalan',
-    timestamp: new Date().toISOString(),
-  });
+app.get('/api/health', async (req, res, next) => {
+  try {
+    await sequelize.authenticate();
+
+    res.status(200).json({
+      success: true,
+      message: 'Krona API berjalan',
+      database: 'terhubung',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.use('/api/auth', authRoutes);
