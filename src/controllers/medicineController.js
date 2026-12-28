@@ -6,6 +6,8 @@ const {
   pickFields,
 } = require('../utils/queryHelper');
 
+const { isDuplicate } = require('../utils/duplicateHelper');
+
 const ALLOWED_FIELDS = [
   'id_kontrol',
   'nama_obat',
@@ -16,6 +18,12 @@ const ALLOWED_FIELDS = [
   'tanggal_akhir',
   'status',
 ];
+
+
+const DUPLICATE_MESSAGE = 'Obat dengan nama dan dosis tersebut sudah ada pada kontrol dokter ini.';
+
+const isDuplicateMedicine = ({ id_kontrol, nama_obat, dosis }, currentId) =>
+  isDuplicate(Obat, { id_kontrol, nama_obat, dosis }, currentId);
 
 const ownerInclude = (id_user) => ({
   model: KontrolDokter,
@@ -114,6 +122,10 @@ const create = async (req, res, next) => {
       });
     }
 
+    if (await isDuplicateMedicine(payload)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
     const record = await Obat.create(payload);
 
     return res.status(201).json({
@@ -149,15 +161,10 @@ const update = async (req, res, next) => {
     }
 
     if (updates.id_kontrol !== undefined && updates.id_kontrol !== record.id_kontrol) {
-      const targetVisit = await KontrolDokter.findOne({
-        where: { id_kontrol: updates.id_kontrol, id_user: req.user.id_user },
+      return res.status(400).json({
+        success: false,
+        message: 'Obat tidak dapat dipindahkan ke kontrol dokter lain.',
       });
-      if (!targetVisit) {
-        return res.status(404).json({
-          success: false,
-          message: 'Data kontrol dokter tujuan tidak ditemukan.',
-        });
-      }
     }
 
     const nextMulai = updates.tanggal_mulai ?? record.tanggal_mulai;
@@ -172,7 +179,13 @@ const update = async (req, res, next) => {
       });
     }
 
-    await record.update(updates);
+    record.set(updates);
+    const isKeyChanged = record.changed('nama_obat') || record.changed('dosis');
+    if (isKeyChanged && await isDuplicateMedicine(record, record.id_obat)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    await record.save();
 
     return res.status(200).json({
       success: true,

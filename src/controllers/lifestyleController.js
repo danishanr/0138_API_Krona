@@ -7,7 +7,15 @@ const {
   pickFields,
 } = require('../utils/queryHelper');
 
+const { isDuplicate } = require('../utils/duplicateHelper');
+
 const ALLOWED_FIELDS = ['judul', 'kategori', 'target', 'nilai', 'waktu'];
+
+
+const DUPLICATE_MESSAGE = 'Aktivitas yang sama pada waktu tersebut sudah ada.';
+
+const isDuplicateLifestyle = ({ id_user, judul, waktu }, currentId) =>
+  isDuplicate(GayaHidup, { id_user, judul, waktu }, currentId);
 
 const getAll = async (req, res, next) => {
   try {
@@ -76,10 +84,12 @@ const getById = async (req, res, next) => {
 const create = async (req, res, next) => {
   try {
     const payload = pickFields(req.body, ALLOWED_FIELDS);
-    const record = await GayaHidup.create({
-      ...payload,
-      id_user: req.user.id_user,
-    });
+    const data = { ...payload, id_user: req.user.id_user };
+    if (await isDuplicateLifestyle(data)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    const record = await GayaHidup.create(data);
 
     return res.status(201).json({
       success: true,
@@ -112,7 +122,13 @@ const update = async (req, res, next) => {
       });
     }
 
-    await record.update(updates);
+    record.set(updates);
+    const isKeyChanged = record.changed('judul') || record.changed('waktu');
+    if (isKeyChanged && await isDuplicateLifestyle(record, record.id_gaya_hidup)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    await record.save();
 
     return res.status(200).json({
       success: true,

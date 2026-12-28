@@ -7,6 +7,8 @@ const {
   pickFields,
 } = require('../utils/queryHelper');
 
+const { isDuplicate } = require('../utils/duplicateHelper');
+
 const ALLOWED_FIELDS = [
   'nama_dokter',
   'tanggal',
@@ -14,6 +16,11 @@ const ALLOWED_FIELDS = [
   'target_diastolik',
   'catatan',
 ];
+
+const DUPLICATE_MESSAGE = 'Kontrol dokter dengan nama dan tanggal tersebut sudah ada.';
+
+const isDuplicateDoctorVisit = ({ id_user, nama_dokter, tanggal }, currentId) =>
+  isDuplicate(KontrolDokter, { id_user, nama_dokter, tanggal }, currentId);
 
 const hasInvalidTarget = (targetSistolik, targetDiastolik) =>
   targetSistolik !== null &&
@@ -102,10 +109,12 @@ const create = async (req, res, next) => {
       });
     }
 
-    const record = await KontrolDokter.create({
-      ...payload,
-      id_user: req.user.id_user,
-    });
+    const data = { ...payload, id_user: req.user.id_user };
+    if (await isDuplicateDoctorVisit(data)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    const record = await KontrolDokter.create(data);
 
     return res.status(201).json({
       success: true,
@@ -154,7 +163,13 @@ const update = async (req, res, next) => {
       });
     }
 
-    await record.update(updates);
+    record.set(updates);
+    const isKeyChanged = record.changed('nama_dokter') || record.changed('tanggal');
+    if (isKeyChanged && await isDuplicateDoctorVisit(record, record.id_kontrol)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    await record.save();
 
     return res.status(200).json({
       success: true,

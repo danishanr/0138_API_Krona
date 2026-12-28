@@ -7,7 +7,15 @@ const {
   pickFields,
 } = require('../utils/queryHelper');
 
+const { isDuplicate } = require('../utils/duplicateHelper');
+
 const ALLOWED_FIELDS = ['nama_gejala', 'tingkat_keparahan', 'waktu', 'catatan'];
+
+
+const DUPLICATE_MESSAGE = 'Gejala yang sama pada waktu tersebut sudah ada.';
+
+const isDuplicateSymptom = ({ id_user, nama_gejala, waktu }, currentId) =>
+  isDuplicate(Gejala, { id_user, nama_gejala, waktu }, currentId);
 
 const getAll = async (req, res, next) => {
   try {
@@ -75,10 +83,12 @@ const getById = async (req, res, next) => {
 const create = async (req, res, next) => {
   try {
     const payload = pickFields(req.body, ALLOWED_FIELDS);
-    const record = await Gejala.create({
-      ...payload,
-      id_user: req.user.id_user,
-    });
+    const data = { ...payload, id_user: req.user.id_user };
+    if (await isDuplicateSymptom(data)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    const record = await Gejala.create(data);
 
     return res.status(201).json({
       success: true,
@@ -111,7 +121,13 @@ const update = async (req, res, next) => {
       });
     }
 
-    await record.update(updates);
+    record.set(updates);
+    const isKeyChanged = record.changed('nama_gejala') || record.changed('waktu');
+    if (isKeyChanged && await isDuplicateSymptom(record, record.id_gejala)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    await record.save();
 
     return res.status(200).json({
       success: true,

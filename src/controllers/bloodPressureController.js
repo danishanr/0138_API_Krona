@@ -7,7 +7,15 @@ const {
   pickFields,
 } = require('../utils/queryHelper');
 
+const { isDuplicate } = require('../utils/duplicateHelper');
+
 const ALLOWED_FIELDS = ['sistolik', 'diastolik', 'waktu', 'catatan'];
+
+
+const DUPLICATE_MESSAGE = 'Data tekanan darah pada waktu tersebut sudah ada.';
+
+const isDuplicateBloodPressure = ({ id_user, waktu }, currentId) =>
+  isDuplicate(TekananDarah, { id_user, waktu }, currentId);
 
 const roundOneDecimal = (val) =>
   val === null || val === undefined ? null : Math.round(Number(val) * 10) / 10;
@@ -105,6 +113,8 @@ const getStats = async (req, res, next) => {
 const getById = async (req, res, next) => {
   try {
     const record = await TekananDarah.findOne({
+
+      
       where: { id_pengukuran: req.params.id, id_user: req.user.id_user },
     });
 
@@ -136,10 +146,12 @@ const create = async (req, res, next) => {
       });
     }
 
-    const record = await TekananDarah.create({
-      ...payload,
-      id_user: req.user.id_user,
-    });
+    const data = { ...payload, id_user: req.user.id_user };
+    if (await isDuplicateBloodPressure(data)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    const record = await TekananDarah.create(data);
 
     return res.status(201).json({
       success: true,
@@ -181,7 +193,12 @@ const update = async (req, res, next) => {
       });
     }
 
-    await record.update(updates);
+    record.set(updates);
+    if (record.changed('waktu') && await isDuplicateBloodPressure(record, record.id_pengukuran)) {
+      return res.status(409).json({ success: false, message: DUPLICATE_MESSAGE });
+    }
+
+    await record.save();
 
     return res.status(200).json({
       success: true,
