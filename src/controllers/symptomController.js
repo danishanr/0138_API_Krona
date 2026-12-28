@@ -4,6 +4,7 @@ const {
   parsePagination,
   formatPaginationMeta,
   buildDateTimeRange,
+  buildSearchPattern,
   pickFields,
 } = require('../utils/queryHelper');
 
