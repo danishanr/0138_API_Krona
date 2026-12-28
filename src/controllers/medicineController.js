@@ -3,6 +3,7 @@ const { Obat, KontrolDokter } = require('../models');
 const {
   parsePagination,
   formatPaginationMeta,
+  buildSearchPattern,
   pickFields,
 } = require('../utils/queryHelper');
 
