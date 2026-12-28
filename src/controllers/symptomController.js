@@ -29,11 +29,7 @@ const getAll = async (req, res, next) => {
     if (dateRange) where.waktu = dateRange;
 
     if (search && search.trim()) {
-      const pattern = `%${search.trim()}%`;
-      where[Op.or] = [
-        { nama_gejala: { [Op.like]: pattern } },
-        { catatan: { [Op.like]: pattern } },
-      ];
+      where.nama_gejala = { [Op.like]: buildSearchPattern(search) };
     }
 
     const { count, rows } = await Gejala.findAndCountAll({

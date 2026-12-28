@@ -43,6 +43,9 @@ const buildDateOnlyRange = (startDate, endDate) => {
   return Object.getOwnPropertySymbols(range).length > 0 ? range : null;
 };
 
+// Tanda % dan _ punya arti khusus di LIKE, jadi diberi \ agar dicari apa adanya.
+const buildSearchPattern = (search) => `%${search.trim().replace(/[\\%_]/g, '\\$&')}%`;
+
 const pickFields = (source = {}, allowedFields) => {
   const result = {};
   for (const field of allowedFields) {
@@ -61,5 +64,6 @@ module.exports = {
   formatPaginationMeta,
   buildDateTimeRange,
   buildDateOnlyRange,
+  buildSearchPattern,
   pickFields,
 };

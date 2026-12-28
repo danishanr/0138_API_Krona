@@ -43,11 +43,7 @@ const getAll = async (req, res, next) => {
     if (id_kontrol) where.id_kontrol = id_kontrol;
 
     if (search && search.trim()) {
-      const pattern = `%${search.trim()}%`;
-      where[Op.or] = [
-        { nama_obat: { [Op.like]: pattern } },
-        { aturan_penggunaan: { [Op.like]: pattern } },
-      ];
+      where.nama_obat = { [Op.like]: buildSearchPattern(search) };
     }
 
     const { count, rows } = await Obat.findAndCountAll({

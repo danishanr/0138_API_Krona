@@ -29,12 +29,7 @@ const getAll = async (req, res, next) => {
     if (dateRange) where.waktu = dateRange;
 
     if (search && search.trim()) {
-      const pattern = `%${search.trim()}%`;
-      where[Op.or] = [
-        { judul: { [Op.like]: pattern } },
-        { target: { [Op.like]: pattern } },
-        { nilai: { [Op.like]: pattern } },
-      ];
+      where.judul = { [Op.like]: buildSearchPattern(search) };
     }
 
     const { count, rows } = await GayaHidup.findAndCountAll({
