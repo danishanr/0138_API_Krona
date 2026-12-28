@@ -12,7 +12,15 @@ Aturan wajib:
 const DISCLAIMER =
   'Informasi ini bersifat edukasi umum dan bukan pengganti diagnosis atau saran tenaga medis.';
 
-async function sendChatMessage(req, res) {
+const getAiErrorResponse = (error) => {
+  if (error.status === 429 || error.status === 503) {
+    return { statusCode: 503, message: 'Layanan AI sedang sibuk. Coba beberapa saat lagi.' };
+  }
+
+  return { statusCode: 502, message: 'Gagal mendapatkan balasan dari layanan AI. Coba beberapa saat lagi.' };
+};
+
+const sendChatMessage = async (req, res) => {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const modelName = process.env.GEMINI_MODEL?.trim();
 
@@ -23,16 +31,6 @@ async function sendChatMessage(req, res) {
     });
   }
 
-  const rawMessage = req.body?.message;
-  const message = typeof rawMessage === 'string' ? rawMessage.trim() : '';
-
-  if (!message) {
-    return res.status(400).json({
-      success: false,
-      message: 'Pesan tidak boleh kosong.',
-    });
-  }
-
   try {
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
@@ -40,17 +38,13 @@ async function sendChatMessage(req, res) {
       systemInstruction: SYSTEM_INSTRUCTION,
     });
 
-    const result = await model.generateContent(message);
-    const reply = result?.response?.text?.();
+    const result = await model.generateContent(req.body.message);
+    const reply = result.response.text();
 
     if (!reply) {
       return res.status(502).json({
         success: false,
         message: 'Layanan AI tidak mengembalikan teks balasan.',
-        debug: {
-          model: modelName,
-          candidates: result?.response?.candidates ?? null,
-        },
       });
     }
 
@@ -65,19 +59,9 @@ async function sendChatMessage(req, res) {
   } catch (error) {
     console.error('Chat error:', error);
 
-    const status = error?.status || error?.response?.status || 502;
-    const httpStatus = status >= 400 && status < 600 ? status : 502;
-
-    return res.status(httpStatus).json({
-      success: false,
-      message: 'Gagal mendapatkan balasan dari layanan AI. Coba beberapa saat lagi.',
-      debug: {
-        model: modelName,
-        status: error?.status ?? error?.response?.status ?? null,
-        errorMessage: error?.message || String(error),
-      },
-    });
+    const { statusCode, message } = getAiErrorResponse(error);
+    return res.status(statusCode).json({ success: false, message });
   }
-}
+};
 
 module.exports = { sendChatMessage };

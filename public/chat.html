@@ -416,8 +416,7 @@
           throw new Error('Token habis, silakan masuk ulang.');
         }
         if (!res.ok) {
-          const detail = data?.debug?.errorMessage ? ` (${data.debug.errorMessage})` : '';
-          throw new Error((data?.message || 'Gagal memproses pesan.') + detail);
+          throw new Error(data?.message || 'Gagal memproses pesan.');
         }
         addMsg('bot', data?.data?.reply ?? data?.reply ?? '', data?.data?.disclaimer ?? '');
       } catch (err) {
