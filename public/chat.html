@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krona — Asisten</title>
+  <title>Krona — Chat</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --brand: #0d9488;
-      --brand-soft: #f0fdfa;
-      --danger-bg: #fef2f2;
-      --danger-ink: #b91c1c;
+      --bg: #eef2f5;
+      --card: #f8fafb;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --bot-bg: #e9edf0;
+      --user-bg: #14181f;
+      --accent: #0f766e;
+      --err-bg: #fef2f2;
+      --err-ink: #b91c1c;
     }
 
     * { box-sizing: border-box; }
@@ -30,212 +31,289 @@
       font-family: 'Manrope', system-ui, -apple-system, sans-serif;
       display: flex;
       justify-content: center;
-      padding: 20px 14px;
+      align-items: center;
+      padding: 16px;
     }
 
-    .frame {
+    .widget {
       width: 100%;
-      max-width: 680px;
-      height: calc(100dvh - 40px);
-      min-height: 500px;
-      background: var(--surface);
+      max-width: 440px;
+      height: min(740px, calc(100dvh - 32px));
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(17, 24, 39, 0.08);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .top {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--line);
+    .head {
+      padding: 16px 18px 12px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
-    }
-
-    .title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .pill {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: #cbd5e1;
-    }
-
-    .pill.ok { background: var(--brand); }
-
-    .status {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .auth {
-      padding: 10px 20px;
       border-bottom: 1px solid var(--line);
-      background: #fafbfc;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #2dd4bf, var(--accent) 70%, #111827);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      flex: none;
+    }
+
+    .head-meta {
       display: flex;
-      gap: 8px;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .head-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bot-bg);
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    .state-pill.ok {
+      background: #ccfbf1;
+      color: var(--accent);
+    }
+
+    .auth-strip {
+      padding: 10px 14px;
+      background: #f3f5f7;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .auth input,
-    .composer input {
+    .auth-strip input {
+      flex: 1 1 120px;
+      min-width: 0;
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 7px 10px;
       font: inherit;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
+      background: #fff;
       color: var(--ink);
-      background: var(--surface);
       outline: none;
     }
 
-    .auth input { flex: 1 1 170px; min-width: 0; }
-    .auth input:focus, .composer input:focus { border-color: var(--brand); }
+    .auth-strip input:focus { border-color: var(--ink); }
 
-    button {
+    .btn {
       border: 0;
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 7px 11px;
       font: inherit;
-      font-size: 0.86rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .primary { background: var(--brand); color: #fff; }
-    .ghost { background: #eef2f6; color: var(--ink); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-dark { background: var(--user-bg); color: #fff; }
+    .btn-soft { background: var(--bot-bg); color: var(--ink); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .note {
-      padding: 8px 20px;
-      font-size: 0.75rem;
+      padding: 7px 16px;
+      font-size: 0.7rem;
       color: var(--muted);
-      background: #f8fafc;
       border-bottom: 1px solid var(--line);
+      text-align: center;
     }
 
-    .chat {
+    .thread {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 18px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .chips {
+    .row {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 4px;
+      align-items: flex-start;
+      gap: 8px;
     }
 
-    .chip {
-      background: var(--brand-soft);
-      color: #0f766e;
-      padding: 6px 11px;
+    .row.user { justify-content: flex-end; }
+
+    .mini-mark {
+      width: 22px;
+      height: 22px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 500;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 2px;
     }
 
     .bubble {
-      max-width: 82%;
-      padding: 11px 14px;
+      max-width: 78%;
+      padding: 10px 14px;
       border-radius: 16px;
-      font-size: 0.9rem;
-      line-height: 1.55;
+      font-size: 0.88rem;
+      line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .bubble.user {
-      align-self: flex-end;
-      background: var(--brand);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .bubble.bot {
-      align-self: flex-start;
-      background: #f1f5f9;
+    .row.bot .bubble {
+      background: var(--bot-bg);
       color: var(--ink);
-      border-bottom-left-radius: 4px;
+      border-top-left-radius: 5px;
     }
 
-    .bubble.err {
-      align-self: center;
-      background: var(--danger-bg);
-      color: var(--danger-ink);
-      font-size: 0.82rem;
+    .row.user .bubble {
+      background: var(--user-bg);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .row.err { justify-content: center; }
+    .row.err .bubble {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      font-size: 0.78rem;
+      max-width: 92%;
     }
 
     .disc {
       margin-top: 6px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--muted);
     }
 
-    .composer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--line);
+    .quick {
+      padding: 0 14px 10px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .composer input { flex: 1; }
+    .quick button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .quick button:hover { color: var(--ink); border-color: #cbd5e1; }
+
+    .foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .foot input {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.86rem;
+      color: var(--ink);
+      background: var(--card);
+      outline: none;
+    }
+
+    .foot input:focus { border-color: var(--user-bg); }
+
+    .send {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--user-bg);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .send:disabled { opacity: 0.4; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <div class="frame">
-    <div class="top">
-      <div class="title">
-        <span id="pill" class="pill"></span>
-        <span>Krona AI</span>
+  <div class="widget">
+    <div class="head">
+      <div class="avatar">K</div>
+      <div class="head-meta">
+        <div class="head-title">Krona Assistant</div>
+        <div id="pill" class="state-pill">Belum masuk</div>
       </div>
-      <span id="status" class="status">Belum masuk</span>
     </div>
 
-    <form id="loginForm" class="auth">
+    <form id="loginForm" class="auth-strip">
       <input id="email" type="email" placeholder="Email" required />
       <input id="password" type="password" placeholder="Password" required />
-      <button id="loginBtn" type="submit" class="primary">Masuk</button>
-      <button id="logoutBtn" type="button" class="ghost">Keluar</button>
+      <button id="loginBtn" type="submit" class="btn btn-dark">Masuk</button>
+      <button id="logoutBtn" type="button" class="btn btn-soft">Keluar</button>
     </form>
 
-    <div class="note">
-      Edukasi kesehatan umum — bukan pengganti saran atau diagnosis dokter.
-    </div>
+    <div class="note">Edukasi umum — bukan pengganti saran dokter.</div>
 
-    <div id="chat" class="chat">
-      <div class="chips">
-        <button type="button" class="chip" data-q="Apa arti tekanan darah sistolik dan diastolik?">Sistolik &amp; diastolik</button>
-        <button type="button" class="chip" data-q="Tips sederhana mengurangi garam harian.">Kurangi garam</button>
-        <button type="button" class="chip" data-q="Kapan pusing perlu segera diperiksa ke dokter?">Kapan ke dokter</button>
+    <div id="thread" class="thread">
+      <div class="row bot">
+        <div class="mini-mark">K</div>
+        <div class="bubble">Masuk dulu dengan akun Krona, lalu tanya seputar tekanan darah atau kebiasaan harian.</div>
       </div>
-      <div class="bubble bot">Masuk dulu dengan akun Krona, lalu ajukan pertanyaan singkat.</div>
     </div>
 
-    <form id="chatForm" class="composer">
-      <input id="msg" type="text" maxlength="1000" placeholder="Tulis pertanyaan..." autocomplete="off" required />
-      <button id="sendBtn" type="submit" class="primary">Kirim</button>
+    <div class="quick">
+      <button type="button" data-q="Apa arti sistolik dan diastolik?">Sistolik &amp; diastolik</button>
+      <button type="button" data-q="Tips sederhana mengurangi garam harian.">Kurangi garam</button>
+      <button type="button" data-q="Kapan pusing perlu segera diperiksa ke dokter?">Kapan ke dokter</button>
+    </div>
+
+    <form id="chatForm" class="foot">
+      <input id="msg" type="text" maxlength="1000" placeholder="Tulis pesan..." autocomplete="off" required />
+      <button id="sendBtn" type="submit" class="send">↑</button>
     </form>
   </div>
 
   <script>
     const KEY = 'krona_access_token';
-    const chat = document.getElementById('chat');
+    const thread = document.getElementById('thread');
     const pill = document.getElementById('pill');
-    const statusEl = document.getElementById('status');
     const loginForm = document.getElementById('loginForm');
     const logoutBtn = document.getElementById('logoutBtn');
     const chatForm = document.getElementById('chatForm');
@@ -251,23 +329,35 @@
 
     function sync() {
       const ok = Boolean(getToken());
+      pill.textContent = ok ? 'Terhubung' : 'Belum masuk';
       pill.classList.toggle('ok', ok);
-      statusEl.textContent = ok ? 'Terhubung' : 'Belum masuk';
       sendBtn.disabled = !ok;
     }
 
-    function addBubble(cls, text, disc = '') {
-      const el = document.createElement('div');
-      el.className = `bubble ${cls}`;
-      el.textContent = text;
+    function addMsg(role, text, disc = '') {
+      const row = document.createElement('div');
+      row.className = `row ${role}`;
+
+      if (role === 'bot') {
+        const mark = document.createElement('div');
+        mark.className = 'mini-mark';
+        mark.textContent = 'K';
+        row.appendChild(mark);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = text;
       if (disc) {
         const d = document.createElement('div');
         d.className = 'disc';
         d.textContent = disc;
-        el.appendChild(d);
+        bubble.appendChild(d);
       }
-      chat.appendChild(el);
-      chat.scrollTop = chat.scrollHeight;
+
+      row.appendChild(bubble);
+      thread.appendChild(row);
+      thread.scrollTop = thread.scrollHeight;
     }
 
     loginForm.addEventListener('submit', async (e) => {
@@ -285,18 +375,18 @@
         if (!res.ok || !token) throw new Error(data?.message || 'Login gagal');
         setToken(token);
         document.getElementById('password').value = '';
-        addBubble('bot', 'Berhasil masuk.');
+        addMsg('bot', 'Berhasil masuk.');
       } catch (err) {
-        addBubble('err', err.message);
+        addMsg('err', err.message);
       }
     });
 
     logoutBtn.addEventListener('click', () => {
       setToken('');
-      addBubble('bot', 'Sesi keluar.');
+      addMsg('bot', 'Sesi keluar.');
     });
 
-    document.querySelectorAll('.chip').forEach((b) => {
+    document.querySelectorAll('.quick button').forEach((b) => {
       b.addEventListener('click', () => {
         msgInput.value = b.dataset.q || '';
         msgInput.focus();
@@ -308,7 +398,7 @@
       const message = msgInput.value.trim();
       const token = getToken();
       if (!message || !token) return;
-      addBubble('user', message);
+      addMsg('user', message);
       msgInput.value = '';
       sendBtn.disabled = true;
       try {
@@ -325,10 +415,13 @@
           setToken('');
           throw new Error('Token habis, silakan masuk ulang.');
         }
-        if (!res.ok) throw new Error(data?.message || 'Gagal memproses pesan.');
-        addBubble('bot', data?.data?.reply ?? data?.reply ?? '', data?.data?.disclaimer ?? '');
+        if (!res.ok) {
+          const detail = data?.debug?.errorMessage ? ` (${data.debug.errorMessage})` : '';
+          throw new Error((data?.message || 'Gagal memproses pesan.') + detail);
+        }
+        addMsg('bot', data?.data?.reply ?? data?.reply ?? '', data?.data?.disclaimer ?? '');
       } catch (err) {
-        addBubble('err', err.message);
+        addMsg('err', err.message);
       } finally {
         sync();
         msgInput.focus();
