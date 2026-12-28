@@ -11,11 +11,17 @@ const lifestyleRoutes = require('./routes/lifestyleRoutes');
 const errorHandler = require('./middlewares/errorHandler');
 const chatRoutes = require('./routes/chatRoutes');
 
+
 const app = express();
+const path = require('path');
 
 app.use(cors());
 app.use(express.json());
 app.use('/api/chat', chatRoutes);
+
+app.get('/chat', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'chat.html'));
+});
 
 app.get('/', (req, res) => {
   res.status(200).json({
