@@ -1,101 +1,98 @@
-# Krona REST API (PWS)
+# Krona REST API
 
-Project Express.js, Sequelize, dan MySQL dengan relasi Pengguna, Tekanan Darah, Gejala, Kontrol Dokter, Obat, dan Gaya Hidup serta autentikasi JWT (access token & refresh token).
+Backend untuk aplikasi Android [Krona](https://github.com/danishanr/0138_Krona), aplikasi pencatatan dan pemantauan hipertensi. Dibuat dengan Node.js, Express, Sequelize, dan MySQL, dengan autentikasi JWT.
 
-## Menjalankan di lokal
+- **Base URL:** `https://0138-krona-pam.vercel.app/api/`
+- **Swagger UI:** https://0138-krona-pam.vercel.app/api-docs
+- **OpenAPI:** https://0138-krona-pam.vercel.app/openapi.json
+- **Health check:** https://0138-krona-pam.vercel.app/api/health
 
-1. Clone repositori dan buka folder `0138_Krona_PWS` di VS Code.
-2. Jalankan `npm ci` (atau `npm install`).
-3. Salin `.env.example` menjadi `.env`, lalu isi konfigurasi MySQL lokal (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL=false`, kosongkan `DB_SSL_CA` untuk lokal) dan dua secret JWT yang berbeda (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`). Pastikan database `krona_db` sudah dibuat.
-4. Jalankan `npm run db:sync` untuk menguji koneksi MySQL dan menyinkronkan 6 tabel beserta relasi foreign key ke `krona_db` (opsional: periksa tabel dan diagram relasinya di DBeaver Community).
-5. Jalankan `npm run dev` (atau `npm start`).
-6. Uji http://localhost:3000/api/health (mengembalikan JSON HTTP `200`). Swagger UI aktif di http://localhost:3000/api-docs dan spesifikasi OpenAPI tersedia di http://localhost:3000/openapi.json.
+## Endpoint
 
-## Pengujian melalui Swagger UI
+Semua endpoint fitur memerlukan header `Authorization: Bearer <accessToken>`.
 
-1. Buka Swagger UI lokal (http://localhost:3000/api-docs) atau produksi (https://0138-krona-api.vercel.app/api-docs), pilih `POST /api/auth/register`, klik **Try it out**, isi `nama`, `email`, dan `password`, kemudian **Execute**.
-2. Buka `POST /api/auth/login`, isi email dan password yang sama, lalu salin nilai `accessToken` dari response.
-3. Klik **Authorize**, masukkan token saja (tanpa awalan `Bearer `), klik **Authorize**, lalu **Close**.
-4. Tambahkan catatan kontrol dokter melalui `POST /api/doctor-visits`, lalu catat `id_kontrol` dari hasilnya.
-5. Tambahkan obat melalui `POST /api/medicines`. Isi `id_kontrol` dengan ID kontrol dokter milik akun yang sedang login. Contoh:
+| Endpoint | Method | Kegunaan |
+| --- | --- | --- |
+| `/api/auth/register` | POST | Mendaftarkan akun |
+| `/api/auth/login` | POST | Login dan menerima access token serta refresh token |
+| `/api/auth/refresh` | POST | Meminta access token baru |
+| `/api/auth/logout` | POST | Logout |
+| `/api/auth/me` | GET | Profil akun yang sedang login |
+| `/api/blood-pressures` | GET, POST | Riwayat, pencarian tanggal, dan tambah tekanan darah |
+| `/api/blood-pressures/stats` | GET | Statistik tekanan darah |
+| `/api/symptoms` | GET, POST | Riwayat, pencarian, dan tambah gejala |
+| `/api/doctor-visits` | GET, POST | Riwayat, pencarian tanggal, dan tambah kontrol dokter |
+| `/api/medicines` | GET, POST | Riwayat, pencarian, dan tambah obat |
+| `/api/lifestyles` | GET, POST | Riwayat, pencarian, dan tambah gaya hidup |
+| `/api/{fitur}/{id}` | GET, PUT, DELETE | Detail, ubah, dan hapus data pada kelima fitur di atas |
+| `/api/health` | GET | Status server dan koneksi database |
+| `/api/chat` | POST | Asisten edukasi kesehatan. Di luar SRS dan tidak dipakai aplikasi Android |
 
-```json
-{
-  "id_kontrol": 1,
-  "nama_obat": "Amlodipine",
-  "dosis": "5 mg",
-  "frekuensi": "1x sehari",
-  "aturan_penggunaan": "Diminum pagi hari sesudah makan",
-  "tanggal_mulai": "2026-12-16",
-  "tanggal_akhir": null,
-  "status": "aktif"
-}
+Daftar data memakai `page` dan `limit` (bawaan 20 data per halaman).
+
+## Struktur Folder
+
+```text
+server.js             Menjalankan server lokal
+api/                  Titik masuk Vercel
+src
+├── app.js            Konfigurasi Express dan pendaftaran route
+├── config            Koneksi database dan sinkronisasi tabel
+├── models            Enam model Sequelize beserta relasinya
+├── routes            Alamat endpoint
+├── validators        Aturan validasi. commonRules.js berisi aturan yang dipakai bersama
+├── middlewares       Pemeriksaan token, hasil validasi, dan error
+├── controllers       Logika setiap fitur
+├── utils             JWT, pagination, pencarian, dan pemeriksaan data ganda
+└── docs              Spesifikasi OpenAPI
 ```
 
-Uji endpoint `GET`, `PUT`, dan `DELETE` untuk kelima fitur (`/api/blood-pressures`, `/api/symptoms`, `/api/doctor-visits`, `/api/medicines`, `/api/lifestyles`) serta `GET /api/blood-pressures/stats` sesuai kebutuhan. Untuk menghapus catatan kontrol dokter yang masih memiliki data obat, hapus data obat terkait terlebih dahulu (`409 Conflict`).
+## Database
 
-## Deployment Vercel
+| Tabel | Isi | Relasi |
+| --- | --- | --- |
+| `pengguna` | Akun | |
+| `tekanan_darah` | Hasil pengukuran | `id_user` ke `pengguna` |
+| `gejala` | Keluhan dan tingkat keparahan | `id_user` ke `pengguna` |
+| `kontrol_dokter` | Kunjungan dan target tekanan darah | `id_user` ke `pengguna` |
+| `obat` | Obat dari kunjungan dokter | `id_kontrol` ke `kontrol_dokter` |
+| `gaya_hidup` | Aktivitas gaya hidup | `id_user` ke `pengguna` |
 
-Backend REST API Krona telah di-deploy ke **Vercel** (Serverless Function) dan terhubung ke cloud database **Aiven MySQL** dengan verifikasi SSL.
+Tabel mengikuti RAT pada SRS. Kolom `dosis`, `frekuensi`, dan `target` ditambahkan sesuai kebutuhan fungsional, sedangkan `created_at` dan `updated_at` dibuat otomatis oleh Sequelize. Kontrol dokter yang masih memiliki obat tidak dapat dihapus (`409 Conflict`).
 
-- **API Root:** https://0138-krona-api.vercel.app
-- **Base URL (Client / Retrofit):** `https://0138-krona-api.vercel.app/api/`
-- **Health Check:** https://0138-krona-api.vercel.app/api/health
-- **Swagger UI:** https://0138-krona-api.vercel.app/api-docs
-- **OpenAPI Spec:** https://0138-krona-api.vercel.app/openapi.json
+## Validasi dan Keamanan
 
-### Environment Variables (Production)
+- Password disimpan dalam bentuk hash bcrypt dan tidak pernah dikirim dalam respons.
+- Access token berlaku 15 menit dan refresh token 7 hari pada konfigurasi contoh.
+- Setiap data diperiksa pemiliknya. Data milik akun lain dibalas `404`.
+- Input diperiksa dengan `express-validator`, dan data ganda dibalas `409`.
+- Pesan error server tidak menampilkan detail database.
 
-Atur variabel berikut di **Vercel → Settings → Environment Variables** (jangan pernah meng-commit nilai asli `.env` maupun file sertifikat `ca.pem`):
+Logout menghapus token di perangkat. Server tidak menyimpan daftar token, sehingga token yang sudah dibuat berakhir sesuai masa berlakunya.
+
+## Menjalankan di Lokal
+
+1. Clone repositori ini, lalu jalankan `npm ci`.
+2. Buat database MySQL bernama `krona_db`.
+3. Salin `.env.example` menjadi `.env`, lalu isi konfigurasi database dan dua secret JWT yang berbeda.
+4. Jalankan `npm run db:sync` untuk membuat tabel.
+5. Jalankan `npm run dev`, lalu buka http://localhost:3000/api-docs.
+
+## Environment Variables
 
 | Variabel | Keterangan |
 | --- | --- |
-| `NODE_ENV` | `production` |
-| `DB_HOST` | Host server Aiven MySQL |
-| `DB_PORT` | Port koneksi Aiven MySQL |
-| `DB_NAME` | Nama database |
-| `DB_USER` | Username database |
-| `DB_PASS` | Password database |
-| `DB_SSL` | `true` (wajib untuk Aiven MySQL) |
-| `DB_SSL_CA` | Isi sertifikat CA (`-----BEGIN CERTIFICATE----- ... -----END CERTIFICATE-----`) |
-| `JWT_ACCESS_SECRET` | Secret key acak untuk menandatangani `accessToken` |
-| `JWT_REFRESH_SECRET` | Secret key acak untuk menandatangani `refreshToken` (berbeda dari access secret) |
-| `JWT_ACCESS_EXPIRES` | Masa berlaku `accessToken` (mis. `15m`) |
-| `JWT_REFRESH_EXPIRES` | Masa berlaku `refreshToken` (mis. `7d`) |
+| `NODE_ENV` | `development` atau `production` |
+| `PORT` | Port server lokal |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | Koneksi MySQL |
+| `DB_SSL` | `true` untuk Aiven, `false` untuk lokal |
+| `DB_SSL_CA` | Sertifikat CA dari Aiven |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Dua secret acak yang berbeda |
+| `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES` | Masa berlaku token, misalnya `15m` dan `7d` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Hanya untuk endpoint chat, boleh kosong |
 
-Express app diekspor melalui `module.exports = app` di `src/app.js` agar siap berjalan di Vercel serverless tanpa memanggil `app.listen()`. Aset Swagger UI dimuat dari jsDelivr CDN agar CSS/JS tampil normal di Vercel (membutuhkan akses internet/CDN), dengan server relatif `/api`.
+Nilai asli hanya disimpan di `.env` lokal dan di pengaturan Vercel, tidak pernah di repositori.
 
-## Requirement
+## Deployment
 
-- `server.js`: memverifikasi koneksi database melalui `sequelize.authenticate()` lalu menjalankan listener lokal Express (`PORT` dari `.env`) tanpa diekspor ke Vercel.
-- `src/app.js`: konfigurasi aplikasi Express (`cors`, `express.json`, route `GET /`, `GET /api/health`, Swagger UI `/api-docs`, `/openapi.json`, route `/api/auth`, 5 route fitur utama, handler 404 JSON, dan global error handler) serta mengekspor `module.exports = app`.
-- `src/config/database.js`: konfigurasi koneksi Sequelize untuk MySQL (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, dukungan `DB_SSL` dan sertifikat CA `DB_SSL_CA`, serta opsi global `timestamps`, `underscored`, dan `freezeTableName`).
-- `src/config/syncDb.js`: skrip terpisah untuk mengecek koneksi dan menjalankan `sequelize.sync()` ke `krona_db` agar sinkronisasi tidak berjalan otomatis saat serverless cold start di Vercel.
-- `src/models/`: 6 model Sequelize (`Pengguna.js`, `TekananDarah.js`, `Gejala.js`, `KontrolDokter.js`, `Obat.js`, `GayaHidup.js`) dan `index.js` untuk asosiasi serta constraint foreign key (`ON DELETE CASCADE` dan `ON UPDATE CASCADE` untuk `id_user` menuju `pengguna`; `ON DELETE RESTRICT` dan `ON UPDATE CASCADE` untuk `id_kontrol` dari `kontrol_dokter` ke `obat`). Model `Pengguna` menerapkan normalisasi email dan `defaultScope` untuk mengecualikan `password_hash`.
-- `src/utils/jwt.js`: helper pembuatan dan verifikasi JWT (`access` dan `refresh`) dengan klaim `id_user`, `role`, dan `type`.
-- `src/utils/queryHelper.js`: helper pagination (`page`, `limit`, `meta`), filter rentang tanggal (`DATE`/`DATEONLY`), dan `pickFields` untuk mencegah *mass assignment*.
-- `src/middlewares/authMiddleware.js`: verifikasi Bearer access token untuk endpoint terproteksi.
-- `src/middlewares/validateRequest.js`: formatter respons `400` dari hasil validasi `express-validator`.
-- `src/middlewares/errorHandler.js`: penanganan error terpusat dengan response JSON.
-- `src/validators/`: validator input untuk autentikasi (`authValidator.js`) dan 5 fitur utama (`bloodPressureValidator.js`, `symptomValidator.js`, `doctorVisitValidator.js`, `medicineValidator.js`, `lifestyleValidator.js`).
-- `src/controllers/`: logika autentikasi (`authController.js`) dan CRUDS 5 fitur utama dengan cek kepemilikan `id_user` (`bloodPressureController.js`, `symptomController.js`, `doctorVisitController.js`, `medicineController.js`, `lifestyleController.js`), termasuk statistik `GET /api/blood-pressures/stats`, relasi obat pada detail kontrol dokter, serta proteksi hapus `409 Conflict` pada kontrol dokter yang masih memiliki obat.
-- `src/routes/`: routing `/api/auth`, `/api/blood-pressures`, `/api/symptoms`, `/api/doctor-visits`, `/api/medicines`, dan `/api/lifestyles`.
-- `.env.example`: contoh konfigurasi environment variable tanpa kredensial asli (termasuk `DB_SSL_CA`).
-- `.gitignore`: mengecualikan `node_modules/`, `.env`, `.env.*` (kecuali `.env.example`), `*.pem`, dan `.DS_Store`.
-- `package.json`: mengatur `main: "server.js"`, dependensi (`express`, `sequelize`, `mysql2`, `bcryptjs`, `jsonwebtoken`, `express-validator`, `swagger-ui-express`, `swagger-jsdoc`), serta script `start`, `dev`, dan `db:sync`.
-
-Catatan skema: kolom `dosis` dan `frekuensi` pada `obat` serta `target` pada `gaya_hidup` ditambahkan mengikuti kebutuhan FR di SRS, dan seluruh tabel memuat kolom teknis `created_at` serta `updated_at` dari Sequelize. Nilai `ENUM` pada `tingkat_keparahan`, `status`, dan `kategori` masih menunggu konfirmasi akhir apabila perlu disesuaikan ke `VARCHAR`.
-
-## Batas pengujian
-
-Pengujian lokal mencakup startup server (`npm run dev`), verifikasi `sequelize.authenticate()` ke MySQL lokal, `GET /api/health` (`200`), sinkronisasi 6 tabel `InnoDB` via `npm run db:sync`, verifikasi DBeaver Community (5 relasi foreign key `CASCADE`/`RESTRICT` dan `UNIQUE` pada `pengguna.email`), seluruh alur autentikasi JWT Tahap 3 di Postman (`register`, `login`, `me`, `refresh`, `logout`), serta pengujian Postman Tahap 4 untuk CRUDS kelima fitur utama (`/api/blood-pressures` termasuk `/stats` dan validasi negatif `diastolik >= sistolik`, `/api/symptoms`, `/api/doctor-visits` termasuk relasi obat dan proteksi hapus `409`, `/api/medicines` termasuk cek kepemilikan lewat kontrol dokter, `/api/lifestyles`), pagination/filter, dan isolasi akun antar pengguna (`404`).
-
-Pengujian produksi di Vercel (`https://0138-krona-api.vercel.app`) dengan database Aiven MySQL (SSL) telah memverifikasi `GET /` (`"success": true`, `"Krona REST API berjalan"`), `GET /api/health` (`"success": true`, `"Krona API berjalan"`), tampilan Swagger UI (`/api-docs`) dan `/openapi.json`, serta alur autentikasi melalui Swagger UI meliputi `POST /api/auth/register` (`201`), `POST /api/auth/login` (`200`), dan akses endpoint terproteksi `GET /api/auth/me` (`200`). Endpoint `/api/auth/refresh`, `/api/auth/logout`, dan CRUDS kelima fitur utama belum diuji ulang di URL produksi Vercel (baru terverifikasi di lokal via Postman). Folder `node_modules`, `.git`, file `.DS_Store`, `*.pem`, dan `.env` asli sengaja tidak disertakan ke repositori. Jangan mengunggah kredensial ke GitHub.
-
-## Progress & Tautan
-
-- [x] **Tahap 1:** Inisialisasi Express, struktur folder, `.gitignore`, `.env.example`, `errorHandler`, dan `GET /api/health`.
-- [x] **Tahap 2:** Koneksi Sequelize MySQL, 6 model (`pengguna`, `tekanan_darah`, `gejala`, `kontrol_dokter`, `obat`, `gaya_hidup`), relasi FK (`CASCADE`/`RESTRICT`), skrip `db:sync`, dan verifikasi skema di DBeaver.
-- [x] **Tahap 3:** Autentikasi JWT (`register`, `login`, `refresh`, `logout`, `me`), validator input, dan middleware proteksi.
-- [x] **Tahap 4:** CRUDS 5 fitur utama, statistik tekanan darah, validasi input, cek kepemilikan data, proteksi hapus `409`, dan pagination.
-- [x] **Tahap 5:** Dokumentasi Swagger/OpenAPI (`/api-docs`), migrasi cloud Aiven MySQL dengan SSL (`DB_SSL_CA`), dan deployment produksi ke Vercel (`https://0138-krona-api.vercel.app`).
+Backend berjalan di Vercel dan terhubung ke Aiven MySQL melalui SSL. Setiap push ke branch `main` akan memicu deployment baru.

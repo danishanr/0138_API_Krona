@@ -75,7 +75,7 @@ const openApiSpec = {
     title: 'Krona REST API',
     version: '1.0.0',
     description:
-      'Dokumentasi REST API untuk aplikasi pemantauan kesehatan **Krona** (PWS). ' +
+      'Dokumentasi REST API untuk aplikasi pemantauan kesehatan **Krona**. ' +
       'Seluruh endpoint fitur utama dilindungi Bearer JWT access token (15 menit) dengan isolasi kepemilikan per akun.',
   },
   servers: [
@@ -91,7 +91,6 @@ const openApiSpec = {
     { name: 'Gejala', description: 'Pencatatan gejala yang dirasakan pengguna' },
     { name: 'Kontrol Dokter', description: 'Riwayat kontrol dokter beserta target tekanan darah' },
     { name: 'Obat', description: 'Daftar obat yang terhubung ke catatan kontrol dokter' },
-    { name: 'Gaya Hidup', description: 'Catatan aktivitas fisik, pola makan, tidur, dan lainnya' },
     { name: 'Gaya Hidup', description: 'Catatan aktivitas fisik, pola makan, tidur, dan lainnya' },
     { name: 'Chat', description: 'Asisten edukasi kesehatan berbasis AI' },
   ],
@@ -760,8 +759,8 @@ const openApiSpec = {
           },
           400: { $ref: '#/components/responses/ValidationError' },
           401: { $ref: '#/components/responses/Unauthorized' },
-          503: { $ref: '#/components/responses/ErrorResponse' },
-          502: { $ref: '#/components/responses/ErrorResponse' },
+          503: { description: 'Layanan AI belum tersedia' },
+          502: { description: 'Layanan AI gagal memberi balasan' },
         },
       },
     },
