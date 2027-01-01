@@ -16,7 +16,7 @@ const bodyRules = (isUpdate) => [
   textField('nama_gejala', { max: 100, rule: TEXT_RULES.itemName, isUpdate }),
   choiceField('tingkat_keparahan', SEVERITY_VALUES, { isUpdate }),
   dateTimeField('waktu', { isUpdate }),
-  optionalTextField('catatan', 2000),
+  optionalTextField('catatan', 250),
 ];
 
 module.exports = {

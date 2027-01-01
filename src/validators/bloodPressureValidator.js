@@ -11,7 +11,7 @@ const bodyRules = (isUpdate) => [
   integerField('sistolik', { min: 40, max: 300, isUpdate }),
   integerField('diastolik', { min: 30, max: 200, isUpdate }),
   dateTimeField('waktu', { isUpdate }),
-  optionalTextField('catatan', 2000),
+  optionalTextField('catatan', 250),
 ];
 
 module.exports = {

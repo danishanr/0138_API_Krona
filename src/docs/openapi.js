@@ -132,7 +132,7 @@ const openApiSpec = {
                 required: ['nama', 'email', 'password'],
                 properties: {
                   nama: { type: 'string', minLength: 2, maxLength: 100, example: 'Minji Kim' },
-                  email: { type: 'string', format: 'email', maxLength: 150, example: 'minji@example.com' },
+                  email: { type: 'string', format: 'email', maxLength: 100, example: 'minji@example.com' },
                   password: { type: 'string', minLength: 8, maxLength: 72, example: 'Password123!' },
                 },
               },
@@ -889,7 +889,7 @@ const openApiSpec = {
           sistolik: { type: 'integer', minimum: 40, maximum: 300, example: 128 },
           diastolik: { type: 'integer', minimum: 30, maximum: 200, example: 82 },
           waktu: { type: 'string', format: 'date-time', example: '2026-12-23T08:00:00+07:00' },
-          catatan: { type: 'string', nullable: true, maxLength: 2000, example: 'Pagi sebelum sarapan' },
+          catatan: { type: 'string', nullable: true, maxLength: 250, example: 'Pagi sebelum sarapan' },
         },
       },
       TekananDarahUpdate: {
@@ -898,7 +898,7 @@ const openApiSpec = {
           sistolik: { type: 'integer', minimum: 40, maximum: 300, example: 124 },
           diastolik: { type: 'integer', minimum: 30, maximum: 200, example: 78 },
           waktu: { type: 'string', format: 'date-time' },
-          catatan: { type: 'string', nullable: true, maxLength: 2000, example: 'Diukur ulang setelah istirahat' },
+          catatan: { type: 'string', nullable: true, maxLength: 250, example: 'Diukur ulang setelah istirahat' },
         },
       },
       TekananDarah: {
@@ -947,7 +947,7 @@ const openApiSpec = {
           nama_gejala: { type: 'string', maxLength: 100, example: 'Pusing ringan' },
           tingkat_keparahan: { type: 'string', enum: ['ringan', 'sedang', 'berat'], example: 'ringan' },
           waktu: { type: 'string', format: 'date-time', example: '2026-12-23T10:30:00+07:00' },
-          catatan: { type: 'string', nullable: true, maxLength: 2000, example: 'Saat berdiri cepat' },
+          catatan: { type: 'string', nullable: true, maxLength: 250, example: 'Saat berdiri cepat' },
         },
       },
       GejalaUpdate: {
@@ -956,7 +956,7 @@ const openApiSpec = {
           nama_gejala: { type: 'string', maxLength: 100 },
           tingkat_keparahan: { type: 'string', enum: ['ringan', 'sedang', 'berat'], example: 'sedang' },
           waktu: { type: 'string', format: 'date-time' },
-          catatan: { type: 'string', nullable: true, maxLength: 2000 },
+          catatan: { type: 'string', nullable: true, maxLength: 250 },
         },
       },
       Gejala: {
@@ -980,7 +980,7 @@ const openApiSpec = {
           tanggal: { type: 'string', format: 'date', example: '2026-12-16' },
           target_sistolik: { type: 'integer', nullable: true, minimum: 40, maximum: 300, example: 125 },
           target_diastolik: { type: 'integer', nullable: true, minimum: 30, maximum: 200, example: 80 },
-          catatan: { type: 'string', nullable: true, maxLength: 2000, example: 'Kontrol rutin' },
+          catatan: { type: 'string', nullable: true, maxLength: 250, example: 'Kontrol rutin' },
         },
       },
       KontrolDokterUpdate: {
@@ -990,7 +990,7 @@ const openApiSpec = {
           tanggal: { type: 'string', format: 'date' },
           target_sistolik: { type: 'integer', nullable: true, minimum: 40, maximum: 300 },
           target_diastolik: { type: 'integer', nullable: true, minimum: 30, maximum: 200 },
-          catatan: { type: 'string', nullable: true, maxLength: 2000 },
+          catatan: { type: 'string', nullable: true, maxLength: 250 },
         },
       },
       KontrolDokterSummary: {

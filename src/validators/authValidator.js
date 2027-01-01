@@ -9,7 +9,7 @@ const emailField = () =>
     .customSanitizer((value) => value.trim().toLowerCase())
     .notEmpty().withMessage('Email wajib diisi').bail()
     .isEmail().withMessage('Format email tidak valid')
-    .isLength({ max: 150 }).withMessage('Email maksimal 150 karakter');
+    .isLength({ max: 100 }).withMessage('Email maksimal 100 karakter');
 
 const registerValidator = [
   textField('nama', { min: 2, max: 100, rule: TEXT_RULES.personName }),

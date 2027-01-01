@@ -7,7 +7,7 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-
 const CLOCK_TOLERANCE_MS = 5 * 60 * 1000;
 
 // \p{L} = huruf, \p{M} = tanda pada huruf, \p{N} = angka.
-// Bagian (?=...) mewajibkan minimal satu huruf atau angka, jadi "---" ditolak.
+// Bagian (?=...) mewajibkan minimal satu huruf, jadi "---" dan "2424" ditolak.
 const TEXT_RULES = {
   personName: {
     pattern: /^(?=.*\p{L})[\p{L}\p{M} .,'’()-]+$/u,
@@ -18,8 +18,12 @@ const TEXT_RULES = {
     message: "harus mengandung huruf dan hanya boleh berisi huruf, angka, spasi, dan tanda . , ' ( ) / & + % -",
   },
   dosage: {
-    pattern: /^(?=.*[\p{L}\p{N}])[\p{L}\p{M}\p{N} .,:()/+%×-]+$/u,
-    message: 'hanya boleh berisi huruf, angka, spasi, dan tanda . , : ( ) / + % × -',
+    pattern: /^(?=.*[\p{L}×])[\p{L}\p{M}\p{N} .,:()/+%×-]+$/u,
+    message: 'harus mengandung huruf tanpa karakter khusus, misalnya 5 mg atau 1x sehari',
+  },
+  instruction: {
+    pattern: /\p{L}/u,
+    message: 'harus mengandung huruf',
   },
 };
 

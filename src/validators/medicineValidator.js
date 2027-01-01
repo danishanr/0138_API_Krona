@@ -19,7 +19,7 @@ const bodyRules = (isUpdate) => [
   textField('nama_obat', { max: 100, rule: TEXT_RULES.itemName, isUpdate }),
   textField('dosis', { max: 100, rule: TEXT_RULES.dosage, isUpdate }),
   textField('frekuensi', { max: 100, rule: TEXT_RULES.dosage, isUpdate }),
-  textField('aturan_penggunaan', { max: 255, isUpdate }),
+  textField('aturan_penggunaan', { max: 255, rule: TEXT_RULES.instruction, isUpdate }),
   dateField('tanggal_mulai', { isUpdate }),
   optionalDateField('tanggal_akhir'),
   // Status boleh tidak dikirim. Nilai bawaannya "aktif" dari model Obat.
